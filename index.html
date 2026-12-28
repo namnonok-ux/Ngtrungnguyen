@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trungnguyen.page · Thiệp Mời Kỷ Yếu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ========== MÀU SẮC & FONT (sửa tại đây) ========== */
+:root{
+  --cream:#FAF6F0; --green:#122620; --wine:#4A0E17; --gold:#D4AF37;
+  --ink:#1A1A1A; --ivory:#F8F4EC;
+  --gold-grad:linear-gradient(135deg,#8a6d1c 0%,#D4AF37 30%,#f3e2a0 50%,#D4AF37 70%,#8a6d1c 100%);
+  --serif:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  --sans:"Montserrat","Be Vietnam Pro",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ivory);background:radial-gradient(ellipse at center,#1b3a30 0%,var(--green) 70%);overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* Viền khung thiệp */
+.frame{position:fixed;inset:14px;border:1px solid rgba(212,175,55,.55);pointer-events:none;z-index:3}
+.frame::after{content:"";position:absolute;inset:6px;border:1px solid rgba(212,175,55,.25)}
+/* Header / footer */
+.brand{position:fixed;top:24px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.35em;color:var(--gold);z-index:4;padding-top:env(safe-area-inset-top,0px)}
+.foot{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.3em;color:rgba(248,244,236,.5);z-index:4}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(212,175,55,.15);z-index:5}
+.progress i{display:block;height:100%;width:0;background:var(--gold-grad);transition:width .6s}
+.count{position:fixed;top:44px;left:28px;font-size:11px;letter-spacing:.2em;color:var(--gold);z-index:4;padding-top:env(safe-area-inset-top,0px)}
+.mute{position:fixed;top:40px;right:26px;z-index:6;background:none;border:1px solid rgba(212,175,55,.5);color:var(--gold);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:14px;display:none;padding-top:env(safe-area-inset-top,0px)}
+/* Chặng */
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 30px 110px;z-index:2;
+  opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .7s,transform .7s,visibility .7s;overflow-y:auto}
+.stage.active{opacity:1;visibility:visible;transform:none}
+.stage.out{transform:translateY(-24px)}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.1}
+h2{font-size:clamp(34px,7vw,60px);margin-bottom:18px}
+h2 em,h1 em{font-style:italic;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+p.lead{max-width:520px;font-weight:300;line-height:1.9;font-size:15px;color:rgba(248,244,236,.85)}
+.tag{font-size:11px;letter-spacing:.4em;color:var(--gold);margin-bottom:22px;text-transform:uppercase}
+/* Nút */
+.btn{font-family:var(--sans);font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:15px 30px;border:none;cursor:pointer;color:#1A1A1A;background:var(--gold-grad);background-size:200% 100%;transition:background-position .6s,transform .3s;text-decoration:none;display:inline-block}
+.btn:hover{background-position:100% 0;transform:translateY(-2px)}
+.btn.ghost{background:none;color:var(--gold);border:1px solid rgba(212,175,55,.6)}
+.nav{position:fixed;bottom:56px;left:0;right:0;display:flex;gap:14px;justify-content:center;z-index:5}
+/* Chặng 1: Con dấu sáp */
+.seal{width:150px;height:150px;border-radius:50%;margin:34px 0;cursor:pointer;border:none;position:relative;
+  background:radial-gradient(circle at 35% 30%,#f3e2a0,#D4AF37 45%,#7a5d14 100%);
+  box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 -6px 12px rgba(80,55,5,.6),inset 0 6px 10px rgba(255,245,200,.6);
+  font-family:var(--serif);font-size:46px;font-weight:600;color:#6b4f0f;text-shadow:0 1px 0 rgba(255,240,180,.7);animation:pulse 3s infinite}
+.seal::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dotted rgba(90,65,10,.55)}
+@keyframes pulse{50%{transform:scale(1.04);box-shadow:0 14px 40px rgba(212,175,55,.35),inset 0 -6px 12px rgba(80,55,5,.6)}}
+#shutter{position:fixed;inset:0;background:var(--cream);z-index:50;opacity:0;pointer-events:none;transition:opacity .9s}
+#shutter.on{opacity:1}
+/* Chặng 2: Đếm ngược */
+.cd{display:flex;gap:10px;margin-top:32px}
+.cd div{min-width:68px;padding:14px 6px;border:1px solid rgba(212,175,55,.6)}
+.cd b{display:block;font-family:var(--serif);font-size:34px;font-weight:600;color:var(--gold)}
+.cd span{font-size:9px;letter-spacing:.2em;color:rgba(248,244,236,.6)}
+/* Chặng 3: Hành trình */
+.info{border-top:1px solid rgba(212,175,55,.4);border-bottom:1px solid rgba(212,175,55,.4);padding:14px 26px;margin:6px 0 24px;font-size:13px;letter-spacing:.12em;line-height:2}
+.tl{width:100%;max-width:460px;text-align:left;margin-bottom:22px}
+.tl button{width:100%;background:none;border:none;border-left:1px solid var(--gold);color:var(--ivory);font-family:var(--sans);text-align:left;padding:10px 16px;cursor:pointer;display:block}
+.tl button b{font-family:var(--serif);font-size:20px;color:var(--gold);margin-right:8px}
+.tl button small{display:none;margin-top:6px;font-weight:300;font-size:13px;line-height:1.7;color:rgba(248,244,236,.8)}
+.tl button.open small{display:block}
+.tl button.open{background:rgba(212,175,55,.08)}
+/* Chặng 4: Dress code */
+.dots{display:flex;gap:18px;margin:12px 0 18px}
+.dot{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);cursor:pointer;transition:transform .3s;box-shadow:0 0 0 4px rgba(212,175,55,.15)}
+.dot.sel{transform:scale(1.18);box-shadow:0 0 0 6px rgba(212,175,55,.35)}
+#tip{min-height:48px;max-width:420px;font-weight:300;font-size:14px;line-height:1.7}
+blockquote{font-family:var(--serif);font-style:italic;font-size:clamp(20px,4vw,26px);color:var(--gold);max-width:520px;margin-top:22px;line-height:1.5}
+/* Chặng 5: Form */
+form{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;text-align:left}
+input,select,textarea{font-family:var(--sans);font-size:14px;padding:13px 14px;background:rgba(250,246,240,.06);border:1px solid rgba(212,175,55,.45);color:var(--ivory);outline:none;width:100%}
+select option{color:#1A1A1A}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+::placeholder{color:rgba(248,244,236,.45)}
+#thanks{display:none}
+.spark{position:absolute;width:5px;height:5px;background:var(--gold);border-radius:50%;animation:tw 2s infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.3)}}
+@media(max-width:480px){.cd div{min-width:58px}.cd b{font-size:28px}.dot{width:54px;height:54px}.dots{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas>
+<div class="frame"></div>
+<div class="progress"><i id="bar"></i></div>
+<div class="brand">TRUNGNGUYEN.PAGE</div>
+<div class="count" id="count"></div>
+<button class="mute" id="mute" aria-label="Bật/tắt nhạc">♪</button>
+<div id="shutter"></div>
+
+<!-- ===== CHẶNG 1: NIÊM PHONG ===== -->
+<section class="stage active" data-s="1">
+  <div class="tag">Trungnguyen.page • Exclusive Invitation</div>
+  <h1 style="font-size:clamp(30px,6vw,48px)">Một lá thư <em>dành riêng</em> cho bạn</h1>
+  <button class="seal" id="seal" aria-label="Mở thiệp">TN</button>
+  <button class="btn" id="open">Chạm để mở thiệp</button>
+</section>
+
+<!-- ===== CHẶNG 2: LỜI NGỎ & ĐẾM NGƯỢC ===== -->
+<section class="stage" data-s="2">
+  <div class="tag">Thiệp Mời Kỷ Yếu</div>
+  <h2>Trân Trọng <em>Kính Mời</em></h2>
+  <!-- Sửa lời ngỏ tại đây -->
+  <p class="lead">Thanh xuân là những buổi sáng đứng chờ nhau dưới mái trường Lê Hoàn, là tiếng cười vang trên hành lang cũ. Hãy cùng nhau lưu giữ dấu mốc ấy trước khi mỗi người đi một hướng.</p>
+  <div class="cd" id="cd"><div><b id="d">00</b><span>NGÀY</span></div><div><b id="h">00</b><span>GIỜ</span></div><div><b id="m">00</b><span>PHÚT</span></div><div><b id="s">00</b><span>GIÂY</span></div></div>
+</section>
+
+<!-- ===== CHẶNG 3: HÀNH TRÌNH & THỜI GIAN ===== -->
+<section class="stage" data-s="3">
+  <div class="tag">Hành trình</div>
+  <h2>Thời gian & <em>Địa điểm</em></h2>
+  <div class="info">TRƯỜNG THPT LÊ HOÀN<br>CHỦ NHẬT · 24.01.2027<br>10:00 AM – 11:30 AM</div>
+  <div class="tl" id="tl">
+    <button><b>10:00 AM</b>Hội ngộ & Check-in<small>Gặp lại bạn bè tại cổng trường, nhận thiệp và chụp những tấm hình đầu tiên.</small></button>
+    <button><b>10:30 AM</b>Khai máy & Chụp ảnh kỷ yếu<small>Bộ ảnh kỷ yếu chính của cả lớp và những khoảnh khắc riêng của từng người.</small></button>
+    <button><b>11:30 AM</b>Kết thúc & Lưu bút<small>Khép lại buổi sáng bằng những dòng lưu bút gửi nhau.</small></button>
+  </div>
+  <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Tr%C6%B0%E1%BB%9Dng+THPT+L%C3%AA+Ho%C3%A0n">Xem chỉ đường (Google Maps)</a>
+</section>
+
+<!-- ===== CHẶNG 4: DRESS CODE ===== -->
+<section class="stage" data-s="4">
+  <div class="tag">Dress Code & Vibe</div>
+  <h2>Sắc màu <em>Thanh xuân</em></h2>
+  <div class="dots" id="dots"></div>
+  <p id="tip">Chạm vào một màu để xem gợi ý phối đồ.</p>
+  <blockquote>“Rồi mai đây mỗi người một ngả, nhưng mùa hè năm ấy vẫn ở lại.”</blockquote>
+</section>
+
+<!-- ===== CHẶNG 5: RSVP ===== -->
+<section class="stage" data-s="5">
+  <div id="rsvp">
+    <div class="tag">Xác nhận tham dự</div>
+    <h2>Gửi <em>Lời chúc</em></h2>
+    <form id="form">
+      <input name="name" placeholder="Họ và tên" required>
+      <input name="contact" placeholder="Số điện thoại / Lớp (tùy chọn)">
+      <select name="status"><option>Chắc chắn tham gia</option><option>Sẽ sắp xếp</option></select>
+      <textarea name="msg" rows="3" placeholder="Lời nhắn gửi"></textarea>
+      <button class="btn" type="submit">Gửi xác nhận</button>
+    </form>
+  </div>
+  <div id="thanks">
+    <div class="tag">Cảm ơn bạn</div>
+    <h2>Hẹn gặp <em id="who">bạn</em></h2>
+    <p class="lead" style="margin:0 auto 24px">Lời xác nhận của bạn đã được ghi nhận. Chủ Nhật 24.01.2027, tại Trường THPT Lê Hoàn.</p>
+    <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Kỷ+Yếu+-+Trường+THPT+Lê+Hoàn&dates=20270124T100000/20270124T113000&ctz=Asia/Ho_Chi_Minh&location=Trường+THPT+Lê+Hoàn&details=Trungnguyen.page">Thêm vào Lịch (Google Calendar)</a>
+    <br><br><button class="btn ghost" id="again">Xem lại từ đầu</button>
+  </div>
+</section>
+
+<div class="nav" id="nav" style="display:none">
+  <button class="btn ghost" id="prev">← Quay lại</button>
+  <button class="btn" id="next">Khám phá tiếp →</button>
+</div>
+<div class="foot">TRUNGNGUYEN.PAGE · 2027</div>
+
+<script>
+/* ========== CẤU HÌNH (sửa tại đây) ========== */
+var EVENT_TIME = new Date("2027-01-24T10:00:00+07:00"); // thời điểm đếm ngược
+var COLORS = [ // Dress code: tên, màu, gợi ý
+  {n:"Trắng ngà",c:"#F8F4EC",t:"Trắng ngà: áo dài hoặc sơ mi lụa, tinh khôi và thanh lịch, hợp ảnh ngoài trời nhiều nắng."},
+  {n:"Đen cổ điển",c:"#1A1A1A",t:"Đen cổ điển: vest hoặc váy suông tối giản, thêm phụ kiện vàng để nổi bật."},
+  {n:"Vàng Champagne",c:"#D4AF37",t:"Vàng Champagne: chất liệu satin hoặc ren nhẹ, ăn sáng đẹp dưới ánh nắng buổi sáng."},
+  {n:"Đỏ rượu vang",c:"#4A0E17",t:"Đỏ rượu vang: sâu và quý phái, kết hợp tông kem để tạo chiều sâu cho ảnh."}
+];
+
+var $=function(s){return document.querySelector(s)}, stages=[].slice.call(document.querySelectorAll(".stage"));
+var cur=0, total=5;
+
+/* ========== ĐIỀU HƯỚNG CHẶNG ========== */
+function go(i){
+  if(i<0||i>=total) return;
+  stages[cur].classList.remove("active");
+  stages[cur].classList.add(i>cur?"out":"");
+  var old=cur; setTimeout(function(){stages[old].classList.remove("out")},700);
+  cur=i; stages[cur].classList.add("active");
+  $("#bar").style.width=((cur+1)/total*100)+"%";
+  $("#count").textContent=(cur+1)+" / "+total;
+  $("#nav").style.display=cur===0?"none":"flex";
+  $("#prev").style.visibility=cur===1?"hidden":"visible";
+  $("#next").style.display=cur===total-1?"none":"inline-block";
+}
+$("#next").onclick=function(){go(cur+1)};
+$("#prev").onclick=function(){go(cur-1)};
+function openCard(){
+  var sh=$("#shutter"); sh.classList.add("on");
+  startMusic();
+  setTimeout(function(){go(1);sh.classList.remove("on")},900);
+}
+$("#seal").onclick=openCard; $("#open").onclick=openCard;
+$("#bar").style.width="20%"; $("#count").textContent="1 / 5";
+
+/* ========== ĐẾM NGƯỢC ========== */
+function tick(){
+  var diff=Math.max(0,EVENT_TIME-new Date()), p=function(n){return String(n).padStart(2,"0")};
+  $("#d").textContent=p(Math.floor(diff/864e5));
+  $("#h").textContent=p(Math.floor(diff/36e5)%24);
+  $("#m").textContent=p(Math.floor(diff/6e4)%60);
+  $("#s").textContent=p(Math.floor(diff/1e3)%60);
+}
+tick(); setInterval(tick,1000);
+
+/* ========== TIMELINE ========== */
+document.querySelectorAll("#tl button").forEach(function(b){
+  b.onclick=function(){var o=b.classList.contains("open");
+    document.querySelectorAll("#tl button").forEach(function(x){x.classList.remove("open")});
+    if(!o) b.classList.add("open");};
+});
+
+/* ========== DRESS CODE ========== */
+COLORS.forEach(function(o){
+  var d=document.createElement("div"); d.className="dot"; d.style.background=o.c; d.title=o.n;
+  d.onclick=function(){document.querySelectorAll(".dot").forEach(function(x){x.classList.remove("sel")});d.classList.add("sel");$("#tip").textContent=o.t};
+  $("#dots").appendChild(d);
+});
+
+/* ========== RSVP ========== */
+$("#form").onsubmit=function(e){
+  e.preventDefault();
+  /* Không có backend: dữ liệu chỉ hiển thị tại trình duyệt. Muốn nhận dữ liệu, gắn Google Form/Formspree tại đây. */
+  $("#who").textContent=this.name.value.trim().split(" ").pop()||"bạn";
+  $("#rsvp").style.display="none"; $("#thanks").style.display="block";
+  $("#nav").style.display="none";
+  for(var i=0;i<24;i++){var s=document.createElement("i");s.className="spark";
+    s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=Math.random()*2+"s";
+    stages[4].appendChild(s);}
+};
+$("#again").onclick=function(){
+  document.querySelectorAll(".spark").forEach(function(s){s.remove()});
+  $("#thanks").style.display="none"; $("#rsvp").style.display="block"; $("#form").reset();
+  go(0);
+};
+
+/* ========== NHẠC NỀN (tổng hợp bằng WebAudio, không cần file) ========== */
+var ac=null, timer=null, playing=false, notes=[261.6,329.6,392,523.3,392,329.6,293.7,349.2,440,587.3,440,349.2], ni=0;
+function note(f){
+  var o=ac.createOscillator(), g=ac.createGain(); o.type="sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(0,ac.currentTime); g.gain.linearRampToValueAtTime(.07,ac.currentTime+.05);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+2.4);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+2.5);
+}
+function startMusic(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return}
+  playing=true; $("#mute").style.display="block"; $("#mute").textContent="♪";
+  clearInterval(timer); timer=setInterval(function(){note(notes[ni++%notes.length])},900);
+}
+$("#mute").onclick=function(){
+  if(playing){clearInterval(timer);playing=false;this.textContent="✕"} else startMusic();
+};
+
+/* ========== HẠT BỤI VÀNG ========== */
+(function(){
+  var c=$("#dust"),x=c.getContext("2d"),P=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size(); addEventListener("resize",size);
+  for(var i=0;i<45;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.00006+.00002,a:Math.random()*Math.PI*2});
+  (function loop(){
+    x.clearRect(0,0,W,H);
+    P.forEach(function(p){
+      p.y-=p.v; p.a+=.01; if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+      x.beginPath(); x.arc((p.x+Math.sin(p.a)*.01)*W,p.y*H,p.r,0,7);
+      x.fillStyle="rgba(212,175,55,"+(.25+.35*Math.abs(Math.sin(p.a)))+")"; x.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>
